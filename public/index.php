@@ -79,8 +79,15 @@ Flight::route('GET /test-valide',function () {
 });
 
 
+//   POST /devis : contrôles puis devis, ou refus.
+Flight::post('/devis', function () {
+    $saisie = demande();
+    $resultat = Flight::devis()->calculer();
+
+    page(['saisie' => $saisie, 'resultat' => $resultat]);
+});
+
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
-//   POST /devis          calcule et affiche le devis, ou les refus
 //   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
 

@@ -173,6 +173,21 @@ final class Reservation extends Table
         return (int) round($prix, 0, PHP_ROUND_HALF_UP);
     }
 
+    /** R9 : séjours terminés = CONFIRMEE dont le départ est à la date du jour ou avant. */
+    public function compterSejoursTermines(string $email, string $jour): int
+    {
+        $stmt = $this->db->prepare(
+            "SELECT COUNT(*) FROM reservation
+             WHERE lower(trim(email)) = lower(trim(:email))
+               AND statut = 'CONFIRMEE'
+               AND depart <= :jour"
+        );
+
+        $stmt->execute(['email' => $email, 'jour' => $jour]);
+
+        return (int) $stmt->fetchColumn();
+    }
+
     /**
      * R7 : séjour minimal exigé selon les nuits du séjour.
      * 5 nuits si au moins une nuit tombe du 24 décembre au 1er janvier (inclus),
