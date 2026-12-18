@@ -1,53 +1,113 @@
-<?php 
+<?php
 
 namespace Bungalows\model;
+
 use Bungalows\Dates;
 use Bungalows\model\Bungalow;
 use DateTime;
 use PDO;
 
-final class Reservation{
-    
+final class Reservation
+{
+
     private PDO $db;
-    
+
     public function __construct(PDO $db)
     {
         $this->db = $db;
     }
 
-    public function dateIsValid(DateTime $dateArrive):bool{
+
+    //Analyse des valeurs de la date pour voir si la date d'arriver 
+    //du client est mise avant la jour actuel. Si elle est alors elle retourne une
+    //valeur fausse. Si le jour d'arriver est mise apres le jour actuelle alors 
+    //elle retourne une valeur vraie
+    public function dateIsValid(DateTime $dateArrive): bool
+    {
         $dateAndroany = new DateTime();
-        if($dateAndroany < $dateArrive){
+        if ($dateAndroany < $dateArrive) {
             return false;
         }
         return true;
     }
 
-    public function capaciteIsValid(int $adulte, int $enfant, string $nomBungalow):bool{
+
+    /**
+     * Analyse de la capcite pour voir si elle depasse le maximum 
+     * d'un bungalow
+     */
+    public function capaciteIsValid(int $adulte, int $enfant, string $nomBungalow): bool
+    {
         $bungalow = new Bungalow($this->db);
         $capaciteBungalow = $bungalow->getCapaciteByNom($nomBungalow);
-        $capaciteClient = $adulte + ($enfant/2);
-        if($capaciteClient > $capaciteBungalow){
+        $capaciteClient = $adulte + ($enfant / 2);
+        if ($capaciteClient > $capaciteBungalow) {
             return false;
         }
         return true;
     }
 
-    public function sejourIsValid(int $sejourClient):bool{
+
+    /**
+     * Analyse su le sejour d'un client ne depasse pas le temps maximum imposer.
+     */
+    public function sejourIsValid(int $sejourClient): bool
+    {
         $sejourMax = 30;
-        if($sejourClient>$sejourMax){
+        if ($sejourClient > $sejourMax) {
             return false;
         }
         return true;
     }
 
-    function accepterReservation(){
+    /**
+     * Valide et ajoute la reservation dans le champ necessaire
+     */
+    function accepterReservation()
+    {
         //TODO
         return true;
     }
 
-    public function getSaisonTarif(){
-        return 0;
+
+    /**
+     * Fonction pour analyser le jour et mois afin 
+     * de trouver le tarif special pour le client.
+     */
+    public function getSaisonTarif(string $date): float
+    {
+        $date = new DateTime($date);
+        $mois = (int) $date->format('m');
+        $jour = (int) $date->format('d');
+
+        // Haute saison : 15 juillet au 15 septembre
+        if (
+            ($mois === 7 && $jour >= 15) ||
+            $mois === 8 ||
+            ($mois === 9 && $jour <= 15) ||
+
+            // Haute saison : 15 décembre au 5 janvier
+            ($mois === 12 && $jour >= 15) ||
+            ($mois === 1 && $jour <= 5)
+        ) {
+            return 1.5;
+        }
+
+        // Saison moyenne : 1er mai au 14 juillet
+        // et 16 septembre au 30 novembre
+        if (
+            ($mois >= 5 && $mois <= 6) ||
+            ($mois === 7 && $jour <= 14) ||
+            ($mois === 9 && $jour >= 16) ||
+            ($mois === 10) ||
+            ($mois === 11)
+        ) {
+            return 1.2;
+        }
+
+        // Basse saison : le reste
+        return 1.0;
     }
 
+    
 }
