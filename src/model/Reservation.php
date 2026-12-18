@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Bungalows\model;
@@ -139,5 +140,71 @@ final class Reservation extends Table
 
         // Basse saison : le reste
         return 1.0;
+    }
+
+
+    /**
+     * Calcul le tarif selon le jour samedi ou dimanche
+     */
+    public function getWeekEndTarif(string $date): float
+    {
+        $date = new DateTime($date);
+        $jour = (int) $date->format('N');
+
+        if ($jour === 5 || $jour === 6) {
+            return 1.2;
+        }
+
+        return 1.0;
+    }
+
+
+    /**
+     * Calcul des tarif selon nuit de la reservation
+     */
+    public function getPrixNuit(int $prixBase, string $date): int
+    {
+        $saison = $this->getSaisonTarif($date);
+        $weekend = $this->getWeekEndTarif($date);
+
+        $prix = $prixBase * $saison * $weekend;
+
+        return (int) round($prix, 0, PHP_ROUND_HALF_UP);
+    }
+
+    /**
+     * R7 : séjour minimal exigé selon les nuits du séjour.
+     * 5 nuits si au moins une nuit tombe du 24 décembre au 1er janvier (inclus),
+     * sinon 3 nuits si au moins une nuit est de haute saison, sinon 1 nuit.
+     * L'exigence la plus forte s'applique.
+     */
+    public function gettarifSejourMin(string $arrivee, string $depart): int
+    {
+        $noel = false;
+        $haute = false;
+
+        foreach (Dates::nuits($arrivee, $depart) as $nuit) {
+            $d = new DateTime($nuit);
+            $mois = (int) $d->format('m');
+            $jour = (int) $d->format('d');
+
+            // Fin d'année : du 24 décembre au 1er janvier inclus
+            if (($mois === 12 && $jour >= 24) || ($mois === 1 && $jour <= 1)) {
+                $noel = true;
+            }
+
+            // Haute saison (coefficient 1,5)
+            if ($this->getSaisonTarif($nuit) === 1.5) {
+                $haute = true;
+            }
+        }
+
+        if ($noel) {
+            return 5;
+        }
+        if ($haute) {
+            return 3;
+        }
+        return 1;
     }
 }

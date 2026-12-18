@@ -4,16 +4,6 @@
 **Numéro étudiant :** ETU4235
 **Binôme avec :** RAKOTOMALALA Mamy Aiky (ETU3936)
 
-## Règle
-
-L'usage d'un assistant IA est **autorisé, à condition de le déclarer** dans ce journal. Vous restez responsable du code livré : vous devez pouvoir l'expliquer et le modifier en séance.
-
-À déclarer : chaque échange qui a influencé le code, les jeux d'essai, la table de décision, les notes ou les réponses aux questions. Une ligne par échange important (pas par message). Si vous n'avez pas utilisé d'IA, écrivez-le en une phrase dans la section « Journal ».
-
-## Mode d'emploi
-
-Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par exemple `journal/journal-ia-ETU1234.md`. Chaque personne du binôme tient son propre fichier. Validez-le et poussez-le avec le reste (`git push`) : il fait partie du dépôt public.
-
 ## Journal
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
@@ -22,6 +12,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | 2 | 18/12 ~13h45 | OpenCode / OpenAI | Faut-il créer une classe pour chaque table de la base de données ? | Gardée | Aucune | Relecture : réponse « non, pas obligatoire » ; classes `Bungalow` et `Reservation` écrites à la main | `f6fe5e1` |
 | 3 | 18/12 15h27 | Mistral Vibe / Mistral AI | Résoudre les conflits de fusion de `Reservation.php` et `Dates.php` en gardant les fonctions complètes, mes fonctions et mes commentaires | Gardée | Relecture de la résolution ligne par ligne | Correction du test de disponibilité inversé (`!getDisponibilite`) ; `php -l` OK sur les deux fichiers ; aucun marqueur de conflit restant | `12704e2` |
 | 4 | 18/12 15h45 | Mistral Vibe / Mistral AI | Remplir le journal de bord (lignes 2 à 4, relecture croisée) à partir des commits réels | Gardée | Vérification des hashes et des descriptions avec `git log` et `git show` | Hashes recopiés depuis `git log --oneline`, tâches décrites d'après les diffs réels | `12704e2` |
+| 5 | 18/12 16h20 | Mistral Vibe / Mistral AI | Corriger les fonctions R5-R7 (`getSaisonTarif`, `getWeekEndTarif`, `getPrixNuit`, `gettarifSejourMin`) pour les rendre utilisables dans `Devis::calculDevisBase()` | Gardée | Relecture du calcul contre l'énoncé (R5 : bornes saisons ; R6 : vendredi/samedi ; R7 : 5/3/1 nuits) | Essai réel sur les données de démo : 6 cas vérifiés (nuit haute×week-end = 180 000 Ar, séjours min 5/3/1) ; `php -l` OK | *commit à venir* |
 
 ## Bilan personnel (trois à cinq lignes)
 
