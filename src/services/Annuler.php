@@ -70,6 +70,4 @@ class Annuler
         }
     }
 
-
-    public function annulerReservation() {}
 }
