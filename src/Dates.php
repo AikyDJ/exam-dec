@@ -44,18 +44,31 @@ final class Dates
         }
         return $liste;
     }
-/*
-    Disponibilite:
-*/
-    public static function getDisponibilite(string $arrivee, string $depart,int $idBungalow): bool {
+    public static function getDisponibilite(string $arrivee, string $depart, int $idBungalow): bool
+    {
         $db = Base::ouvrir();
-        $stm = 'SELECT * FROM reservation r
-                JOIN fermeture f ON r.id_bungalow = f.id_bungalow
-                WHERE r.id_bungalow = :idBungalow
-                AND (r.arrivee < :depart AND r.depart > :arrivee)
-                -- OR (f.debut < :depart AND f.fin > :arrivee)
-                AND statut = "CONFIRMEE" ';
-        $liste = $db->prepare($stm ,['idBungalow' => $idBungalow, 'depart' => $depart, 'arrivee' => $arrivee])->fetchAll();
-        return count($liste) > 0 ? true : false;
+        $stm = 'SELECT COUNT(*) FROM (
+                    SELECT 1 FROM reservation
+                    WHERE id_bungalow = :reservationBungalow
+                    AND statut = \'CONFIRMEE\'
+                    AND arrivee < :reservationDepart
+                    AND depart > :reservationArrivee
+                    UNION ALL
+                    SELECT 1 FROM fermeture
+                    WHERE id_bungalow = :fermetureBungalow
+                    AND debut < :fermetureDepart
+                    AND fin > :fermetureArrivee
+                ) AS conflits';
+        $requete = $db->prepare($stm);
+        $requete->execute([
+            'reservationBungalow' => $idBungalow,
+            'reservationDepart' => $depart,
+            'reservationArrivee' => $arrivee,
+            'fermetureBungalow' => $idBungalow,
+            'fermetureDepart' => $depart,
+            'fermetureArrivee' => $arrivee,
+        ]);
+
+        return (int) $requete->fetchColumn() === 0;
     }
 }
