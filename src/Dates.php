@@ -44,4 +44,15 @@ final class Dates
         }
         return $liste;
     }
+/*
+    Disponibilite:
+*/
+    public static function getDisponibilite(string $arrivee, string $depart,int $idBungalow): bool {
+        $db = Base::ouvrir();
+        $stm = 'SELECT * FROM reservation WHERE id_bungalow = :idBungalow
+                AND (arrivee < :depart AND depart > :arrivee)
+                AND statut = "CONFIRMEE" ';
+        $liste = $db->prepare($stm ,['idBungalow' => $idBungalow, 'depart' => $depart, 'arrivee' => $arrivee])->fetchAll();
+        return count($liste) > 0 ? false : true;
+    }
 }
