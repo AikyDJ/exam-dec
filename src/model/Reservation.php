@@ -45,4 +45,9 @@ final class Reservation{
         //TODO
         return true;
     }
+
+    public function getSaisonTarif(){
+        return 0;
+    }
+
 }
