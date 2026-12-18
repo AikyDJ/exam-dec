@@ -4,7 +4,22 @@ declare(strict_types=1);
 // Lancer : php -S localhost:8000 -t public   (depuis le dossier du projet)
 require __DIR__ . '/../vendor/autoload.php';
 
+use Tracy\Debugger;
+use Dotenv\Dotenv;
 use Bungalows\Base;
+
+$env = getenv('APP_ENV') ?: 'production';
+$dotenv = Dotenv::createImmutable(__DIR__ . '/..');
+$dotenv->safeLoad();
+
+$env = $_ENV['APP_ENV'] ?? 'production';
+if ($env === 'development' || $env === 'dev') {
+    Debugger::enable(Debugger::Development);
+    Flight::set('flight.handle_errors', false);
+} else {
+    Debugger::enable(Debugger::Production, __DIR__ . '/logs');
+    Flight::set('flight.handle_errors', true);
+}
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -51,6 +66,10 @@ function jourDuFormulaire(): string
 }
 
 Flight::route('GET /', fn () => page());
+
+Flight::route('GET /jourr', function (string $jour) {
+    Flight::request()->data->jour = $jour;
+});
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
 //   POST /devis          calcule et affiche le devis, ou les refus
