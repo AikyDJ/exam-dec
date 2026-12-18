@@ -7,7 +7,7 @@ require __DIR__ . '/../vendor/autoload.php';
 use Tracy\Debugger;
 use Dotenv\Dotenv;
 use Bungalows\Dates;
-use Bungalows\model\Modeles;
+use Bungalows\model\interface\Modeles;
 
 Modeles::enregistrer(); // db + modèles dans le conteneur Flight
 
