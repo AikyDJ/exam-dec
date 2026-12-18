@@ -45,7 +45,6 @@ final class Dates
         }
         return $liste;
     }
-
     public static function getDisponibilite(string $arrivee, string $depart, int $idBungalow): bool
     {
         $db = Base::ouvrir();

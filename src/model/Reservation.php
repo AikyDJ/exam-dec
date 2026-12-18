@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bungalows\model;
 
+use Bungalows\model\interface\Table;
 use Bungalows\Dates;
 use DateTime;
 use Flight;

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Bungalows\model;
+namespace Bungalows\model\interface;
 
 use Flight;
 use InvalidArgumentException;
