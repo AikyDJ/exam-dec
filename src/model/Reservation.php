@@ -1,22 +1,36 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Bungalows\model;
 
+use Bungalows\model\interface\Table;
 use Bungalows\Dates;
 use DateTime;
 use Flight;
-use PDO;
 
-final class Reservation
+final class Reservation extends Table
 {
-
-    private PDO $db;
-
-    public function __construct(PDO $db)
-    {
-        $this->db = $db;
-    }
-
+    protected string $table = 'reservation';
+    /** @var list<string> Toutes les colonnes de la table reservation. */
+    protected array $colonnes = [
+        'id',
+        'id_bungalow',
+        'nom_client',
+        'email',
+        'arrivee',
+        'depart',
+        'adultes',
+        'enfants',
+        'statut',
+        'net',
+        'taxe',
+        'verse',
+        'penalite',
+        'remboursement',
+        'cree_le',
+        'annulee_le',
+    ];
 
     //Analyse des valeurs de la date pour voir si la date d'arriver 
     //du client est mise avant la jour actuel. Si elle est alors elle retourne une
@@ -30,7 +44,6 @@ final class Reservation
         }
         return true;
     }
-
 
     /**
      * Analyse de la capcite pour voir si elle depasse le maximum 
@@ -46,7 +59,6 @@ final class Reservation
         }
         return true;
     }
-
 
     /**
      * Analyse su le sejour d'un client ne depasse pas le temps maximum imposer.
@@ -83,7 +95,7 @@ final class Reservation
                 throw new \Exception('Séjour trop long');
             }
             // bungalow non disponible
-            if (Dates::getDisponibilite($arrive, $depart, $idBungalow)) {
+            if (!Dates::getDisponibilite($arrive, $depart, $idBungalow)) {
                 throw new \Exception('Bungalow non disponible');
             }
         } catch (\Exception $e) {
@@ -91,7 +103,6 @@ final class Reservation
         }
         return true;
     }
-
 
     /**
      * Fonction pour analyser le jour et mois afin 
@@ -132,5 +143,69 @@ final class Reservation
         return 1.0;
     }
 
-    
+
+    /**
+     * Calcul le tarif selon le jour samedi ou dimanche
+     */
+    public function getWeekEndTarif(string $date): float
+    {
+        $date = new DateTime($date);
+        $jour = (int) $date->format('N');
+
+        if ($jour === 5 || $jour === 6) {
+            return 1.2;
+        }
+
+        return 1.0;
+    }
+
+
+    /**
+     * Calcul des tarif selon nuit de la reservation
+     */
+    public function getPrixNuit(int $prixBase, string $date): int
+    {
+        $saison = $this->getSaisonTarif($date);
+        $weekend = $this->getWeekEndTarif($date);
+
+        $prix = $prixBase * $saison * $weekend;
+
+        return (int) round($prix, 0, PHP_ROUND_HALF_UP);
+    }
+
+    /**
+     * R7 : séjour minimal exigé selon les nuits du séjour.
+     * 5 nuits si au moins une nuit tombe du 24 décembre au 1er janvier (inclus),
+     * sinon 3 nuits si au moins une nuit est de haute saison, sinon 1 nuit.
+     * L'exigence la plus forte s'applique.
+     */
+    public function gettarifSejourMin(string $arrivee, string $depart): int
+    {
+        $noel = false;
+        $haute = false;
+
+        foreach (Dates::nuits($arrivee, $depart) as $nuit) {
+            $d = new DateTime($nuit);
+            $mois = (int) $d->format('m');
+            $jour = (int) $d->format('d');
+
+            // Fin d'année : du 24 décembre au 1er janvier inclus
+            if (($mois === 12 && $jour >= 24) || ($mois === 1 && $jour <= 1)) {
+                $noel = true;
+            }
+
+            // Haute saison (coefficient 1,5)
+            if ($this->getSaisonTarif($nuit) === 1.5) {
+                $haute = true;
+            }
+        }
+
+        if ($noel) {
+            return 5;
+        }
+        if ($haute) {
+            return 3;
+        }
+        return 1;
+    }
 }
