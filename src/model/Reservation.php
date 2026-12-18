@@ -1,22 +1,34 @@
 <?php
+declare(strict_types=1);
 
 namespace Bungalows\model;
 
 use Bungalows\Dates;
-use Bungalows\model\Bungalow;
 use DateTime;
-use PDO;
+use Flight;
 
-final class Reservation
+final class Reservation extends Table
 {
-
-    private PDO $db;
-
-    public function __construct(PDO $db)
-    {
-        $this->db = $db;
-    }
-
+    protected string $table = 'reservation';
+    /** @var list<string> Toutes les colonnes de la table reservation. */
+    protected array $colonnes = [
+        'id',
+        'id_bungalow',
+        'nom_client',
+        'email',
+        'arrivee',
+        'depart',
+        'adultes',
+        'enfants',
+        'statut',
+        'net',
+        'taxe',
+        'verse',
+        'penalite',
+        'remboursement',
+        'cree_le',
+        'annulee_le',
+    ];
 
     //Analyse des valeurs de la date pour voir si la date d'arriver 
     //du client est mise avant la jour actuel. Si elle est alors elle retourne une
@@ -30,7 +42,6 @@ final class Reservation
         }
         return true;
     }
-
 
     /**
      * Analyse de la capcite pour voir si elle depasse le maximum 
@@ -47,7 +58,6 @@ final class Reservation
         return true;
     }
 
-
     /**
      * Analyse su le sejour d'un client ne depasse pas le temps maximum imposer.
      */
@@ -63,12 +73,34 @@ final class Reservation
     /**
      * Valide et ajoute la reservation dans le champ necessaire
      */
-    function accepterReservation()
+    public function accepterReservation()
     {
-        //TODO
+        //
+        $adulte = (int) Flight::request()->data->adultes;
+        $enfant = (int) Flight::request()->data->enfants;
+        $nomBungalow = (string) Flight::request()->data->nom_bungalow;
+        $sejourClient = Dates::ecartJours((string) Flight::request()->data->arrivee, (string) Flight::request()->data->depart);
+        $arrive = (string) Flight::request()->data->arrivee;
+        $depart = (string) Flight::request()->data->depart;
+        $idBungalow = (int) Flight::request()->data->id_bungalow;
+        try {
+            // capasite max depase
+            if (!$this->capaciteIsValid($adulte, $enfant, $nomBungalow)) {
+                throw new \Exception('Capacité maximale dépassée');
+            }
+            // sejour trop long
+            if (!$this->sejourIsValid($sejourClient)) {
+                throw new \Exception('Séjour trop long');
+            }
+            // bungalow non disponible
+            if (!Dates::getDisponibilite($arrive, $depart, $idBungalow)) {
+                throw new \Exception('Bungalow non disponible');
+            }
+        } catch (\Exception $e) {
+            return $e->getMessage();
+        }
         return true;
     }
-
 
     /**
      * Fonction pour analyser le jour et mois afin 
@@ -108,6 +140,4 @@ final class Reservation
         // Basse saison : le reste
         return 1.0;
     }
-
-    
 }

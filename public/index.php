@@ -6,7 +6,10 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use Tracy\Debugger;
 use Dotenv\Dotenv;
-use Bungalows\Base;
+use Bungalows\Dates;
+use Bungalows\model\Modeles;
+
+Modeles::enregistrer(); // db + modèles dans le conteneur Flight
 
 $env = getenv('APP_ENV') ?: 'production';
 $dotenv = Dotenv::createImmutable(__DIR__ . '/..');
@@ -32,7 +35,7 @@ Flight::set('flight.views.path', __DIR__ . '/../app/views');
  */
 function page(array $extra = []): void
 {
-    $db = Base::ouvrir();
+    $db = Flight::get('db');
     Flight::render('accueil', $extra + [
         'bungalows' => $db->query('SELECT * FROM bungalow ORDER BY id')->fetchAll(),
         'reservations' => $db->query('SELECT r.*, b.nom AS bungalow FROM reservation r JOIN bungalow b ON b.id = r.id_bungalow ORDER BY r.arrivee, r.id')->fetchAll(),
@@ -67,9 +70,14 @@ function jourDuFormulaire(): string
 
 Flight::route('GET /', fn () => page());
 
-Flight::route('GET /jourr', function (string $jour) {
-    Flight::request()->data->jour = $jour;
+Flight::route('GET /test-valide',function () {
+    // Test Ylang 13 → 15 janvier 2027
+    Flight::render('debug/test-valide', [
+        'bungalows' => Dates::getDisponibilite('2027-01-10', '2027-01-14', 1),
+        'jour' => '18-12-2026',
+    ]);
 });
+
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
 //   POST /devis          calcule et affiche le devis, ou les refus

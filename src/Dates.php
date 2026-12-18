@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Bungalows;
 
+use Bungalows\Base;
 use DateTimeImmutable;
 
 /**
@@ -45,4 +46,31 @@ final class Dates
         return $liste;
     }
 
+    public static function getDisponibilite(string $arrivee, string $depart, int $idBungalow): bool
+    {
+        $db = Base::ouvrir();
+        $stm = 'SELECT COUNT(*) FROM (
+                    SELECT 1 FROM reservation
+                    WHERE id_bungalow = :reservationBungalow
+                    AND statut = \'CONFIRMEE\'
+                    AND arrivee < :reservationDepart
+                    AND depart > :reservationArrivee
+                    UNION ALL
+                    SELECT 1 FROM fermeture
+                    WHERE id_bungalow = :fermetureBungalow
+                    AND debut < :fermetureDepart
+                    AND fin > :fermetureArrivee
+                ) AS conflits';
+        $requete = $db->prepare($stm);
+        $requete->execute([
+            'reservationBungalow' => $idBungalow,
+            'reservationDepart' => $depart,
+            'reservationArrivee' => $arrivee,
+            'fermetureBungalow' => $idBungalow,
+            'fermetureDepart' => $depart,
+            'fermetureArrivee' => $arrivee,
+        ]);
+
+        return (int) $requete->fetchColumn() === 0;
+    }
 }
