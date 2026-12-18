@@ -49,7 +49,21 @@ class Devis {
     //On doit juste ajouter les remise avec le devis de base afin d'avoir
     // les devis avec remises deja planter dans le prix du client
     public function calculDevisAvecRemise(){
-        //TODO
-        return 0;
+        $devis = self::calculDevisBase();
+        $nbnuit = $devis['nuits'];
+        $soustotal = $devis['sous_total'];
+        // R8 Remise de longue durée sur le total des nuits : 
+        // 10 % à partir de 7 nuits, 15 % à partir de 14 nuits.
+        $remise = 0.0;
+        $remise = $nbnuit > 7 ?  0.1 : $remise;
+        $remise = $nbnuit > 15 ?  0.15 : $remise;
+
+        return [
+            'nuits' => $nbnuit,
+            'sous_total' => $soustotal,
+            'remise' => $remise,
+            'total_apres_remise' => round($soustotal * (1 - $remise), 0, PHP_ROUND_HALF_UP),
+            'detail' => $devis['detail'],
+        ];
     }
 }
