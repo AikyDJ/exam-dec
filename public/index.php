@@ -7,6 +7,7 @@ require __DIR__ . '/../vendor/autoload.php';
 use Tracy\Debugger;
 use Dotenv\Dotenv;
 use Bungalows\Base;
+use Bungalows\Dates;
 
 $env = getenv('APP_ENV') ?: 'production';
 $dotenv = Dotenv::createImmutable(__DIR__ . '/..');
@@ -67,9 +68,14 @@ function jourDuFormulaire(): string
 
 Flight::route('GET /', fn () => page());
 
-Flight::route('GET /jourr', function (string $jour) {
-    Flight::request()->data->jour = $jour;
+Flight::route('GET /test-valide',function () {
+    // Test Ylang 13 → 15 janvier 2027
+    Flight::render('debug/test-valide', [
+        'bungalows' => Dates::getDisponibilite('2027-01-10', '2027-01-14', 1),
+        'jour' => '18-12-2026',
+    ]);
 });
+
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
 //   POST /devis          calcule et affiche le devis, ou les refus

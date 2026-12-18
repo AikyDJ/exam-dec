@@ -49,10 +49,13 @@ final class Dates
 */
     public static function getDisponibilite(string $arrivee, string $depart,int $idBungalow): bool {
         $db = Base::ouvrir();
-        $stm = 'SELECT * FROM reservation WHERE id_bungalow = :idBungalow
-                AND (arrivee < :depart AND depart > :arrivee)
+        $stm = 'SELECT * FROM reservation r
+                JOIN fermeture f ON r.id_bungalow = f.id_bungalow
+                WHERE r.id_bungalow = :idBungalow
+                AND (r.arrivee < :depart AND r.depart > :arrivee)
+                -- OR (f.debut < :depart AND f.fin > :arrivee)
                 AND statut = "CONFIRMEE" ';
         $liste = $db->prepare($stm ,['idBungalow' => $idBungalow, 'depart' => $depart, 'arrivee' => $arrivee])->fetchAll();
-        return count($liste) > 0 ? false : true;
+        return count($liste) > 0 ? true : false;
     }
 }
