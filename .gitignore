@@ -1,4 +1,4 @@
 vendor/
-data/*.sqlite
+data/*.sqlite*
 *.sqlite
 .env
