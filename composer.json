@@ -3,7 +3,9 @@
   "description": "TP Flight PHP : règles métier d'une réservation de bungalows",
   "require": {
     "php": ">=8.1",
-    "flightphp/core": "^3.0"
+    "flightphp/core": "^3.0",
+    "tracy/tracy": "^2.12",
+    "vlucas/phpdotenv": "^5.8"
   },
   "autoload": {
     "psr-4": { "Bungalows\\": "src/" }
